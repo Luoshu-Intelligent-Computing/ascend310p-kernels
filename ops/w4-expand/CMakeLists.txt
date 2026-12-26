@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(w4_expand LANGUAGES CXX)
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+set(SOC_VERSION Ascend310P3)
+include("${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+ascendc_library(expand_device SHARED expand.cpp)
+add_library(w4_expand SHARED launch.cpp)
+add_dependencies(w4_expand expand_device)
+target_include_directories(w4_expand PRIVATE "${CMAKE_BINARY_DIR}/include/expand_device" "${ASCEND_CANN_PACKAGE_PATH}/include")
+target_link_libraries(w4_expand PRIVATE expand_device)
+set(CMAKE_SKIP_RPATH FALSE)
+set_target_properties(w4_expand PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "$ORIGIN")
