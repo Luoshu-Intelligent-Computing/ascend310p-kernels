@@ -4,7 +4,12 @@ Atlas 300I Duo（Ascend 310P3）上的算子、融合实现，以及针对 [vLLM
 
 > 本项目不是华为、vLLM 官方发布。
 
-**Qwen4-35B-A3B | Experimental Research Preview**
+**Qwen4-35B-A3B | Experimental Research Preview 2 — Source Release**
+
+- [单芯 W4A8 TP1 长窗预填充：七对库的构建与校验](build/window/README.md)（CANN 9.3.0.P036，80K+2048 主档，96K+512 显式实验档）
+- Source only. No new image, weights or installed operator packages. See [compatibility and rollback](QWEN4.md).
+
+**Preview 1 and earlier research**
 
 - [W4A8 TP1 / W8A8 TP2 的九组解码算子、构建与验证](QWEN4.md)（CANN 9.2.1）
 - [W4 专家权重展开：独立对照与数值限制](QWEN4.md#fixed-consumer-whole-model-comparison)（CANN 9.3.0.P036，不在预览镜像中）

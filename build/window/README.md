@@ -1,7 +1,7 @@
 # 310P3 Eco W4 long-window prefill libraries
 
-Experimental, single-slot TP1 K0, FP16 KV. This recipe builds **seven** host/device
-pairs for the historical 81,920- and 98,304-token research runtimes. It is
+**Experimental Research Preview 2 — Source Release**. Single-slot TP1 K0, FP16 KV. This recipe builds **seven** host/device
+pairs for 81,920+2,048 (primary) and 98,304+512 (explicit experiment). It is
 not the short Decode kit. There is no change to the default runtime or its
 4096 limit. Do not install this kit on top of another kit or expose both
 sets of same-named shared libraries to a process.
@@ -22,6 +22,7 @@ test "$(podman image inspect "$image" --format '{{.Id}}')" = "$image"
 out=$(mktemp -d)
 echo "$out"
 python3 -B build/window/check_qsa.py
+export KERNELS="$PWD" KIT="$out/build"
 python3 -B build/window/kit.py stage "$out/src"
 mkdir "$out/build"
 podman run --network none --pull=never --cpus 3 --memory 12g --timeout 900 --rm \
@@ -69,4 +70,4 @@ cases passed; the static check verifies the pinned files, required host
 entries, adjacent DT_NEEDED and $ORIGIN path plus referenced device exports.
 Static verification does not load the libraries or assert model correctness.
 The direct INT4 extension, OPP, WY, weights, and text runtime are independent
-prerequisites. No new device validation or publication is implied here.
+prerequisites. This is a source release only. See [compatibility and rollback](../../QWEN4.md).
