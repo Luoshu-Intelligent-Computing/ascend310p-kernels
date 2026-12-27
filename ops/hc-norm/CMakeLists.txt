@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(hc_norm LANGUAGES CXX)
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+set(SOC_VERSION Ascend310P3)
+include("${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+ascendc_library(hc_device SHARED hc.cpp)
+add_library(hc_norm SHARED launch.cpp)
+add_dependencies(hc_norm hc_device)
+target_include_directories(hc_norm PRIVATE "${CMAKE_BINARY_DIR}/include/hc_device" "${ASCEND_CANN_PACKAGE_PATH}/include")
+target_link_libraries(hc_norm PRIVATE hc_device)
+set(CMAKE_SKIP_RPATH FALSE)
+set_target_properties(hc_norm PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "$ORIGIN")

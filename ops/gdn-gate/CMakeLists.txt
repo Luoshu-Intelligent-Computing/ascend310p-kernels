@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(gdn_gate LANGUAGES CXX)
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+set(SOC_VERSION Ascend310P3)
+include("${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+ascendc_library(gate_device SHARED gate.cpp)
+add_library(gdn_gate SHARED launch.cpp)
+add_dependencies(gdn_gate gate_device)
+target_include_directories(gdn_gate PRIVATE "${CMAKE_BINARY_DIR}/include/gate_device" "${ASCEND_CANN_PACKAGE_PATH}/include")
+target_link_libraries(gdn_gate PRIVATE gate_device)
+set(CMAKE_SKIP_RPATH FALSE)
+set_target_properties(gdn_gate PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "$ORIGIN")

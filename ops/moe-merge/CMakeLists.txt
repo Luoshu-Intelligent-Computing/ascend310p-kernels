@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(moe_merge LANGUAGES CXX)
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+set(SOC_VERSION Ascend310P3)
+include("${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+ascendc_library(merge_device SHARED merge.cpp)
+add_library(moe_merge SHARED launch.cpp)
+add_dependencies(moe_merge merge_device)
+target_include_directories(moe_merge PRIVATE "${CMAKE_BINARY_DIR}/include/merge_device" "${ASCEND_CANN_PACKAGE_PATH}/include")
+target_link_libraries(moe_merge PRIVATE merge_device)
+set(CMAKE_SKIP_RPATH FALSE)
+set_target_properties(moe_merge PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "$ORIGIN")

@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(decode_vector LANGUAGES CXX)
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+set(SOC_VERSION Ascend310P3)
+include("${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+ascendc_library(vector_device SHARED mix.cpp activate.cpp rotate.cpp low.cpp)
+add_library(decode_vector SHARED launch.cpp)
+add_dependencies(decode_vector vector_device)
+target_include_directories(decode_vector PRIVATE "${CMAKE_BINARY_DIR}/include/vector_device" "${ASCEND_CANN_PACKAGE_PATH}/include")
+target_link_libraries(decode_vector PRIVATE vector_device)
+set(CMAKE_SKIP_RPATH FALSE)
+set_target_properties(decode_vector PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "$ORIGIN")

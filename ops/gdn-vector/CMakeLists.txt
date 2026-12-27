@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(gdn_vector LANGUAGES CXX)
+set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
+set(SOC_VERSION Ascend310P3)
+include("${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake")
+ascendc_library(gdn_device SHARED gdn.cpp)
+add_library(gdn_vector SHARED launch.cpp)
+add_dependencies(gdn_vector gdn_device)
+target_include_directories(gdn_vector PRIVATE "${CMAKE_BINARY_DIR}/include/gdn_device" "${ASCEND_CANN_PACKAGE_PATH}/include")
+target_link_libraries(gdn_vector PRIVATE gdn_device)
+set(CMAKE_SKIP_RPATH FALSE)
+set_target_properties(gdn_vector PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib"
+                      BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "$ORIGIN")
