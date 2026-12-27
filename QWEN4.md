@@ -69,3 +69,10 @@ Run `python3 gates/w4-expand/recompute.py` on the [reduced records](gates/w4-exp
 The script checks the candidate libraries against the device gate, compares
 diagnostic hashes and recomputes timings. It does not rerun the private model
 driver or independently score the unpublished prompts. No upstream speedup implied.
+
+## Separate long-window prefill kit (CANN 9.3.0.P036)
+
+The [isolated 310P3 W4 build](build/window/README.md) stages seven
+host/device pairs for a research K0 runtime. It does not replace this
+page's Decode kit, raise public model limits or include the external INT4
+extension, OPP, or WY. Build and verify it in a separate output tree.
