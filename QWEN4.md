@@ -1,7 +1,7 @@
 # Qwen4 on 310P3: standalone kernels
 
 This is contributor research, not an upstream support statement. The
-[offline preview](https://github.com/ychy7001/ascend310p-llm/tree/research/qwen4-preview-20261227/docs/qwen4/preview)
+[offline preview](https://github.com/ychy7001/ascend310p-llm/tree/c9e1943a34a993b085b260d46b567b8a27d9fe0e/docs/qwen4/preview)
 covers the model, input generator, checkpoint revisions, image and limitations.
 No weights, CANN SDK, driver or compiled operators are included here.
 

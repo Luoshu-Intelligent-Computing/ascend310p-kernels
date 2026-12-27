@@ -4,8 +4,13 @@ Atlas 300I Duo（Ascend 310P3）上的算子、融合实现，以及针对 [vLLM
 
 > 本项目不是华为、vLLM 官方发布。
 
-Qwen4 研究预览：[九组离线算子与主机检查](QWEN4.md)（CANN 9.2.1）；
-[独立 W4 展开实验](ops/w4-expand/)（9.3.0.P036）。两套实验不共用性能结论。
+**Qwen4-35B-A3B | Experimental Research Preview**
+
+- [W4A8 TP1 / W8A8 TP2 的九组解码算子、构建与验证](QWEN4.md)（CANN 9.2.1）
+- [W4 专家权重展开：独立对照与数值限制](QWEN4.md#fixed-consumer-whole-model-comparison)（CANN 9.3.0.P036，不在预览镜像中）
+- [模型、权重、固定镜像与复现命令](https://github.com/ychy7001/ascend310p-llm/blob/c9e1943a34a993b085b260d46b567b8a27d9fe0e/docs/qwen4/preview/RUN.md)
+
+Standalone 310P3 kernels and tests. See the [English build and validation guide](QWEN4.md).
 
 ## 为什么存在
 
