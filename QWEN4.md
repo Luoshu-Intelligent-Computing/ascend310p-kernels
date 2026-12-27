@@ -42,3 +42,30 @@ not quantization accuracy or model speed. This operation expands signed codes
 into INT8 NZ scratch for selected grouped projections. It does not apply scales
 or offsets. A consumer must check metadata, preserve a fallback and manage
 the workspace lifetime. No vLLM-Ascend integration is claimed.
+
+### Fixed consumer: whole-model comparison
+
+Separate custom runner, vLLM 0.35.0, Eco W4 TP1, one slot, K0, FP16 KV,
+8192 capacity, no prefix caching or chunking, no persistent expanded layers.
+Same projection consumer, QSA, merge and reserved workspace. Serial / pipelined /
+pipelined / serial in separate containers; per length warm both modes then
+on/off/off/on, 32 forced output tokens. Input rate = tokens / mean TTFT
+(four trials per cell), not isolated prefill kernel throughput.
+
+| Input | Direct INT4 (new build) | Serial expansion | Pipelined expansion | Direct to expanded | Pipeline alone |
+|---:|---:|---:|---:|---:|---:|
+| 4096 | 565.32 | 897.01 | 932.64 | +64.97% | +3.97% |
+| 7936 | 528.53 | 918.80 | 936.14 | +77.12% | +1.89% |
+
+The full switch changes the projection path, not just unpack speed. Separate
+untimed diagnostics: identical first-step logits hashes between builds for each
+mode. At 4095 no dispatch and exact equality; at 4096/7936 off vs on relative
+L2 was 0.1842/0.1550 despite unchanged argmax and matching timed token sequences.
+Both modes scored 3/6 on a separate strict smoke set. **Not quality parity**.
+Peak allocated bytes in diagnostics: 24915972096, 24947646464, 25729025024
+respectively, both modes with workspace allocated; not whole-device usage.
+
+Run `python3 gates/w4-expand/recompute.py` on the [reduced records](gates/w4-expand/prefill.json).
+The script checks the candidate libraries against the device gate, compares
+diagnostic hashes and recomputes timings. It does not rerun the private model
+driver or independently score the unpublished prompts. No upstream speedup implied.
