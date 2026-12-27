@@ -1,85 +1,24 @@
-# ascend-310p-kernels
+# ascend310p-kernels
 
-Atlas 300I Duo（Ascend 310P3）上的算子、融合实现，以及针对 [vLLM-Ascend](https://github.com/vllm-project/vllm-ascend) 和 CANN 的补丁队列。本仓库承载所有模型（LLM / ASR / OCR / Embedding / Rerank）共用的底层改动，模型接入方式不在这里。
+中文 · [English](README.en.md) | [自研算子目录](ops/README.md) · [补丁](patches/vllm-ascend/README.md) · [模型交付](https://github.com/ychy7001/ascend310p-llm)
 
-> 本项目不是华为、vLLM 官方发布。
+Atlas 300I DUO / 310P3 的独立 Ascend C 算子、上游补丁和数值验证。此仓库不分发模型、驱动、SDK 或预编译算子。非官方项目。
 
-**Qwen4-35B-A3B | Experimental Research Preview 2 — Source Release**
+## 按模型选入口
 
-- [单芯 W4A8 TP1 长窗预填充：七对库的构建与校验](build/window/README.md)（CANN 9.3.0.P036，80K+2048 主档，96K+512 显式实验档）
-- Source only. No new image, weights or installed operator packages. See [compatibility and rollback](QWEN4.md).
+| Model | 范围 | 构建与复现 |
+|---|---|---|
+| [Qwen3.6](https://github.com/ychy7001/ascend310p-llm/blob/e38477cd03da698fb77b4aad79a8dbc29ab216fd/docs/qwen36/w8a8-wy-delivery.md) | 双芯 W8 默认镜像不需重打补丁 | [GDN](gates/gdn-state-table/) · [WY](gates/wy/) |
+| [Qwen3.8 Flash Next](https://github.com/ychy7001/ascend310p-llm/blob/e38477cd03da698fb77b4aad79a8dbc29ab216fd/docs/qwen38/README.md) | 双芯实验，16K；独立 fork 基线 | [Causal mask](gates/chunk-fwd-o/) · [0002–0004](patches/vllm-ascend/README.md) |
+| [Qwen4 Preview 1](https://github.com/ychy7001/ascend310p-llm/blob/e38477cd03da698fb77b4aad79a8dbc29ab216fd/docs/qwen4/preview/RUN.md) | W4 TP1 / W8 TP2 · CANN 9.2.1 | [九对解码库](QWEN4.md) · [Script](build/qwen4-decode.sh) |
+| [Qwen4 Preview 2](https://github.com/ychy7001/ascend310p-llm/blob/e38477cd03da698fb77b4aad79a8dbc29ab216fd/docs/qwen4/window/README.md) | W4 TP1 · CANN 9.3.0.P036 · 仅源码 | [七对长窗预填充库](build/window/README.md) |
 
-**Preview 1 and earlier research**
+**Experimental Research Preview 2 — Source Release**: 80K+2048 主档，96K+512 须显式选择。单槽、FP16 KV、K0、APC 关闭；WY 随指定基础镜像，INT4 OPP 9.3 和 Torch 适配器另建。不要混装两套同名库，回滚须结束进程并恢复原镜像和挂载。
 
-- [W4A8 TP1 / W8A8 TP2 的九组解码算子、构建与验证](QWEN4.md)（CANN 9.2.1）
-- [W4 专家权重展开：独立对照与数值限制](QWEN4.md#fixed-consumer-whole-model-comparison)（CANN 9.3.0.P036，不在预览镜像中）
-- [模型、权重、固定镜像与复现命令](https://github.com/ychy7001/ascend310p-llm/blob/c9e1943a34a993b085b260d46b567b8a27d9fe0e/docs/qwen4/preview/RUN.md)
+## 验证与归属
 
-Standalone 310P3 kernels and tests. See the [English build and validation guide](QWEN4.md).
+先查算子 CPU 参考，再做设备容差、重复性和历史触发输入回归。模型精度及性能由模型仓单独验收。 [Gates](gates/) · [研究对照](ops/w4-expand/)
 
-## 为什么存在
+本项目维护独立算子和测试。补丁只适用于各自锁定基线，不能串用。 [#18730](https://github.com/vllm-project/vllm-ascend/pull/18730) 已关闭未合并 → [#21864](https://github.com/vllm-project/vllm-ascend/pull/21864) 重提，审阅中; [#17640](https://github.com/vllm-project/vllm-ascend/pull/17640) 他人贡献，已合并; [#28798](https://github.com/vllm-project/vllm-ascend/pull/28798) 审阅中 (2026-12-27).
 
-310P 在 vLLM-Ascend 上游的维护强度低于 910B/910C，部分模型路径长期停在"能跑但没有数值门禁"的状态。我们在这批芯片上做持续适配，遇到的问题和修复需要有一个统一、可复现、可回上游的位置，而不是散落在各次实验的临时目录里。
-
-## 内容划分
-
-| 目录 | 内容 |
-| --- | --- |
-| `patches/<upstream>/` | 针对固定上游提交的补丁，按上游文件路径组织 |
-| `ops/` | 我们自有的 AscendC / 融合算子实现与独立测试 |
-| `gates/` | 算子级门禁：CPU FP32 参考、逐位重复、触发输入回归集 |
-| `build/` | 与上游提交绑定的构建入口 |
-| `docs/` | 补丁来源说明、判据定义、历史结论迁移 |
-
-## 当前内容
-
-| 路径 | 是什么 |
-| --- | --- |
-| `patches/vllm-ascend/0001-gdn-17856-state-table.patch` | 310P GDN 二维状态表修复，对应上游 PR #18730（OPEN） |
-| `patches/vllm-ascend/0002..0004-*.patch` | Qwen3.8 TP2 线的 `chunk_fwd_o` 因果掩码、单请求预算、HCCL 缓冲实验开关（opensensor fork 基线） |
-| `patches/vllm-ascend/pr17640/0001-wy-kernel-fp32.patch` | PR17640 WY 精度修复：βK Gram 舍入残差、g 补偿求和、移除额外准入 |
-| `gates/wy/` | WY 的 CPU FP32 三角求解参考、补丁校验、独立扩展构建、设备侧 G0 |
-| `gates/gdn-state-table/` | GDN 状态表最小复现 + 全部状态槽回归 + 独立容器启动器 |
-| `gates/chunk-fwd-o/` | `chunk_fwd_o` 精确掩码探针、TP2 组件门禁、单 kernel 计时 |
-
-各项判据、命令和已知限制见对应目录的 README；补丁的上游状态和证据在 `patches/vllm-ascend/README.md`。
-
-## 补丁队列格式
-
-`patches/<upstream>/<序>-<slug>.patch`，每个补丁在 `patches/<upstream>/README.md` 中一行说明：
-
-```
-- <文件>：来源 <取证依据>；上游 PR/issue <链接 或 无>；状态 <open/merged/无上游>；为什么需要 <一句话>
-```
-
-规则：
-
-- 一条 series 只能有一个基线；基线不同的补丁放进子目录（如 `pr17640/`），不串进同一条 series。
-- 上游已合并的补丁从队列中删除，不是重复应用。
-- 通用问题优先等上游修复，不在本地长期打补丁。
-- 补丁只含最小改动；配套测试随补丁一起提交。
-- 适合回上游的修复，在 `docs/upstream/` 留提交模板和复现材料。
-
-## 门禁
-
-每个算子改动必须通过：
-
-1. **G0 算子**：对 CPU FP32 参考的容差检查 + 逐位重复一致；
-2. **触发集**：该算子历史上出过偏差的输入组合，固定为回归用例；
-3. 改动涉及数值路径时，模型级 G1/G2 由模型适配仓负责。
-
-未通过门禁的候选默认关闭，只进 `docs/` 记录。
-
-## 来源与许可
-
-- 补丁针对上游代码，遵循上游各自的许可证（vLLM-Ascend: Apache-2.0）。
-- 本仓自有代码：Apache-2.0，见 [LICENSE](LICENSE)。
-- 历史实验材料见 [docs/migration-310p-vllm-ascend.md](docs/migration-310p-vllm-ascend.md)。
-
-## 相关仓库
-
-| 仓库 | 职责 |
-| --- | --- |
-| `ascend-310p-kernels`（本仓，公开） | 算子、补丁队列、算子门禁 |
-| `ascend-310p-models`（模型适配） | 各模型接入配置、启动参数、G1/G2 判定 |
-| `ascend-lab`（私有） | 上游版本固定、预研实验、未定型报告 |
+[Apache-2.0](LICENSE) · 保留第三方文件头；源码许可不覆盖外部制品。 [Dependencies](https://github.com/ychy7001/ascend310p-llm/blob/e38477cd03da698fb77b4aad79a8dbc29ab216fd/runtime/qwen4_window/DEPENDENCIES.md)
