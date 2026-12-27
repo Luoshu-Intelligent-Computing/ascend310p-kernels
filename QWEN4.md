@@ -5,6 +5,19 @@ This is contributor research, not an upstream support statement. The
 covers the model, input generator, checkpoint revisions, image and limitations.
 No weights, CANN SDK, driver or compiled operators are included here.
 
+## Long prefill / 长窗预填充 (CANN 9.3.0.P036)
+
+[Build and verify the seven pairs](build/window/README.md) in a separate
+directory. The primary review target is single-chip Eco W4 80K, TP1, K0,
+one FP16 KV slot. 96K is experimental only. These libraries are not an
+upgrade in place for the Decode kit. Keep the matching runtime and the
+external WY and INT4 dependencies separate. To roll back, end the process
+and restore the original profile and library paths together.
+
+七对库服务于单芯 W4 80K 候选，96K 仅作研究。按[构建说明](build/window/README.md)
+在空目录构建并检查库摘要与 ABI。不要覆盖短窗九对库。切回首版时退出进程，
+同时恢复原配置与原库目录。WY、INT4 扩展和 OPP 不在本套件内。
+
 ## Decode kit (CANN 9.2.1)
 
 The [build script](build/qwen4-decode.sh) builds nine pairs of launcher and
